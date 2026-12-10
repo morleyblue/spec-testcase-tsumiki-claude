@@ -1,0 +1,45 @@
+# 進捗メモ（再開用）
+
+最終更新: 2026-12-10
+
+## 現在地
+
+tsumiki の流れのうち、**dev-plan まで完了**。次は実装（dev-impl）から始める。
+
+```
+dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
+```
+
+## 次にやること
+
+1. `/tsumiki:dev-impl spec-to-testcase 001` で、タスク 001（例外とデータモデル）を TDD で実装する
+2. 以降 002 → 003 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+   - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
+3. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
+
+## 主な成果物
+
+| 段階 | ファイル | 内容 |
+|---|---|---|
+| dev-init | [context.md](context.md) | 技術スタックと規約（Python 3.12+ / argparse / uv / Ruff E,F,I / pytest-cov） |
+| rubber-duck | [.dcs/20261210101303_spec_to_testcase_table/](../../.dcs/20261210101303_spec_to_testcase_table/) | 会話の記録、決定事項（context.md）、PRD v1.4（Approved） |
+| dev-plan | [plans/spec-to-testcase/](plans/spec-to-testcase/) | 要件（requirements / user-stories / acceptance-criteria）、plan.md、tasks/001〜009 |
+| サンプル入力 | [examples/spec_sample.md](../../examples/spec_sample.md) | ログイン機能の仕様メモ |
+
+## 決定事項の正本（どこを見ればよいか）
+
+- **正解出力（テストケース14件＋要確認1件）**: [acceptance-criteria.md の AC-001](plans/spec-to-testcase/acceptance-criteria.md)。要件段階で確定済みで、実装後に比べ直さない。ゴールデンテストが落ちたら実装を直す
+- **導出ルール・入力書式・寛容方式・出力の体裁**: [PRD](../../.dcs/20261210101303_spec_to_testcase_table/prd.md) の 3章・5.3・5.4
+- **細部（事前条件、正常値、ルール文の変換、メッセージ対応など）**: [requirements.md](plans/spec-to-testcase/requirements.md) の DP-1〜DP-8 と FR
+
+## 進め方の約束
+
+- 学習目的なので、判断が必要な点は解説と推奨案を添えて確認しながら進める。確信度 🟡 の項目もなるべく確認する
+- 作業の区切りごとに main にコミットする（push はしない）。コミット前に `uv run ruff check .` / `uv run ruff format --check .` / `uv run pytest` を通す
+- Ruff は `.dcs` と `docs` を対象外にしている（Markdown 内の設計用コード例が `ruff format` に引っかかるため）
+
+## 他ツールとの比較メモ
+
+- cc-sdd 版: 15件（TC-013 を「未登録メール」「パスワード不一致」の2件に分けている。要確認は別リスト）
+- Muse 版: 12件（項目ごとの正常系 TC-001・TC-006 がない、と推定）
+- tsumiki 版: 14件＋要確認1件
