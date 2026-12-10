@@ -26,6 +26,7 @@ dev = [
 [tool.ruff]
 line-length = 88
 src = ["src", "tests"]
+extend-exclude = [".dcs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
