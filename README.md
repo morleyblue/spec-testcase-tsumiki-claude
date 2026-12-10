@@ -1,0 +1,1 @@
+# spec-testcase-tsumiki-claude
