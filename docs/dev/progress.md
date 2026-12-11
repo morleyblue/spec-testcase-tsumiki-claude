@@ -4,10 +4,10 @@
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-impl の全タスク（001〜009）が完了**（ゴールデンテスト合格、version 0.2.0）。次は dev-verify。
+tsumiki の流れのうち、**dev-verify まで完了**（VERIFY_PASSED。テスト99件・カバレッジ99%・ゴールデン一致、version 0.2.0）。
 
 ```
-dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → dev-impl ✅ → [dev-verify]
+dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → dev-impl ✅ → dev-verify ✅
 ```
 
 ## 次にやること
@@ -29,7 +29,8 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → dev-impl ✅ → [
 9. ~~`/tsumiki:dev-impl spec-to-testcase 009`（version と文書の更新）~~ ✅ 2026-12-11 完了
    - version 0.2.0、pyproject・--help の説明文、README を更新（説明文の案はヒアリングで確定）（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
-10. **次はここ**: 全タスクが終わったので `/tsumiki:dev-verify spec-to-testcase` で検証する
+10. ~~`/tsumiki:dev-verify spec-to-testcase`~~ ✅ 2026-12-11 完了 → [reports/verify-2026-12-11.md](plans/spec-to-testcase/reports/verify-2026-12-11.md)
+   - 残りの提案: requirements.md の FR-017・FR-024 を 🔵 に更新する（任意）
 
 ## 主な成果物
 
