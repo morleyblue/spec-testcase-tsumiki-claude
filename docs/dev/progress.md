@@ -4,10 +4,10 @@
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-impl のタスク 008 まで完了**（ゴールデンテスト合格）。次はタスク 009 から。
+tsumiki の流れのうち、**dev-impl の全タスク（001〜009）が完了**（ゴールデンテスト合格、version 0.2.0）。次は dev-verify。
 
 ```
-dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
+dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → dev-impl ✅ → [dev-verify]
 ```
 
 ## 次にやること
@@ -26,9 +26,10 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev
 8. ~~`/tsumiki:dev-impl spec-to-testcase 008`（CLI 統合・ゴールデンテスト）~~ ✅ 2026-12-11 完了
    - 出力の文字コード・改行は環境に任せる（Linux 前提。ヒアリングで確定）
    - 期待ファイル tests/fixtures/spec_sample_expected.md は AC-001 から機械的に写した。以後変更しない（CON-008）
-9. `/tsumiki:dev-impl spec-to-testcase 009`（version と文書の更新）（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+9. ~~`/tsumiki:dev-impl spec-to-testcase 009`（version と文書の更新）~~ ✅ 2026-12-11 完了
+   - version 0.2.0、pyproject・--help の説明文、README を更新（説明文の案はヒアリングで確定）（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
-10. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
+10. **次はここ**: 全タスクが終わったので `/tsumiki:dev-verify spec-to-testcase` で検証する
 
 ## 主な成果物
 

@@ -10,13 +10,18 @@ from testcase_generator.errors import SpecReadError, TestcaseGeneratorError
 from testcase_generator.renderer import render
 from testcase_generator.spec_parser import parse_spec
 
+DESCRIPTION = (
+    "仕様メモ（Markdown）からテストケース表の下書きを生成し、stdout に出力します。"
+    "出力はレビュー前提の下書きです。必ず人が確認・修正してから使ってください。"
+)
+
 
 # 🔵 Intent: FR-025/109/110 位置引数 spec と --version。引数エラーは argparse 標準
-#    （終了コード2）に任せる。説明文の更新はタスク 009。
+#    （終了コード2）に任せる。説明文に「レビュー前提の下書き」を含める（NFR-203）。
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="testcase-generator",
-        description="Python CLI tool.",
+        description=DESCRIPTION,
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"

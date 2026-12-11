@@ -1,7 +1,7 @@
 ---
 id: "009"
 title: "バージョン・説明・README を更新する"
-status: pending
+status: done
 priority: 4
 dependencies: ["008"]
 estimated_complexity: low

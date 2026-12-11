@@ -1,7 +1,7 @@
 [project]
 name = "testcase-generator"
-version = "0.1.0"
-description = "Python CLI tool"
+version = "0.2.0"
+description = "仕様メモ（Markdown）からテストケース表の下書きを生成する CLI"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

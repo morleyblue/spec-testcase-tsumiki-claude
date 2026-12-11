@@ -114,3 +114,19 @@ def test_version_option(capsys):
         main(["--version"])
     assert exc.value.code == 0
     assert __version__ in capsys.readouterr().out
+
+
+def test_version_is_0_2_0(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == "testcase-generator 0.2.0\n"
+
+
+def test_help_mentions_review_draft(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--help"])
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "レビュー前提の下書き" in out
+    assert "spec" in out
