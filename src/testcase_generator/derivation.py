@@ -3,6 +3,8 @@
 models だけに依存し、spec_parser は import しない。
 """
 
+import re
+
 from testcase_generator.models import (
     CaseKind,
     CaseRow,
@@ -10,6 +12,7 @@ from testcase_generator.models import (
     ConstraintKind,
     Field,
     Issue,
+    Rule,
 )
 
 NO_ERROR = "入力エラーにならない"
@@ -17,6 +20,11 @@ NO_MESSAGE = "入力エラーになる（メッセージは仕様に記載なし
 
 EMAIL_NORMAL_VALUE = "user@example.com"
 ANY_VALUE = "任意の値"
+
+REGISTERED_KEYWORD = "登録済み"
+MATCH_KEYWORD = "一致"
+REGISTERED_PRECONDITION = "ユーザーが登録済み"
+NEGATION_PATTERN = re.compile(r"^(.+?)は(.+)しない$")
 
 
 # 🔵 Intent: FR-009/203 対象以外の項目を記載順に「・」でつなぐ。他になければ「なし」。
@@ -119,3 +127,74 @@ def _first_constraint(field: Field, kind: ConstraintKind) -> Constraint | None:
 
 def _has(field: Field, kind: ConstraintKind) -> bool:
     return _first_constraint(field, kind) is not None
+
+
+# 🔵 Intent: FR-014 最初の「たら」で (条件部, 結果部) に分ける。
+#    「たら」を含むかの判定は解析側（Rule.is_conditional）が済ませている前提。
+def split_conditional(text: str) -> tuple[str, str]:
+    condition, sep, result = text.partition("たら")
+    if not sep:
+        raise ValueError(f"「たら」を含まないルールです: {text}")
+    return condition, result
+
+
+# 🟡 Intent: FR-017 文中に出る項目名を出現位置順に返す。同じ位置なら長い名前を優先し、
+#    一致した範囲とは重ねない。同じ名前は最初の1回だけ数える（dev-impl 005 で確定）。
+def fields_in_text(text: str, fields: list[Field]) -> list[str]:
+    names = sorted(
+        {field.name for field in fields if field.name}, key=len, reverse=True
+    )
+    found: list[str] = []
+    pos = 0
+    while pos < len(text):
+        name = next((n for n in names if text.startswith(n, pos)), None)
+        if name is None:
+            pos += 1
+            continue
+        if name not in found:
+            found.append(name)
+        pos += len(name)
+    return found
+
+
+# 🔵 Intent: FR-014〜016, 108, 116, 117 条件付きルールの [成立, 不成立] の2件を作る。
+#    「登録済み」は事前条件だけ、「一致」は項目名が1件以上のときだけ入力の形を変える。
+def conditional_cases(
+    rule: Rule, fields: list[Field], message: str | None
+) -> list[CaseRow]:
+    condition, result = split_conditional(rule.text)
+    precondition = (
+        REGISTERED_PRECONDITION if REGISTERED_KEYWORD in condition else "なし"
+    )
+    names = fields_in_text(condition, fields)
+    if MATCH_KEYWORD in condition and names:
+        first, *rest = names
+        satisfied = "、".join(
+            [f"{first} = 登録済みの値"] + [f"{name} = 一致する値" for name in rest]
+        )
+        unsatisfied = f"{'・'.join(names)} = 一致しない組み合わせ"
+    else:
+        prefix = f"{'・'.join(names)} = " if names else ""
+        satisfied = f"{prefix}条件「{condition}た」を満たす値"
+        unsatisfied = f"{prefix}条件「{condition}た」を満たさない値"
+    expected = f"「{message}」が表示される" if message else NO_MESSAGE
+    return [
+        CaseRow(CaseKind.RULE_SATISFIED, precondition, satisfied, result),
+        CaseRow(CaseKind.RULE_UNSATISFIED, precondition, unsatisfied, expected),
+    ]
+
+
+# 🔵 Intent: FR-018 文末の「〜は…しない」を「〜が…されない」に言い換える。
+#    形が合わなければルール文そのままを返す。
+def rephrase_negation(text: str) -> str:
+    return NEGATION_PATTERN.sub(r"\1が\2されない", text)
+
+
+# 🔵 Intent: FR-018 決まりごとの確認ケース。
+#    入力は文中に最初に出る項目名（なければ「なし」）。
+def confirm_case(rule: Rule, fields: list[Field]) -> CaseRow:
+    names = fields_in_text(rule.text, fields)
+    input_text = f"{names[0]} = 任意の値を入力" if names else "なし"
+    return CaseRow(
+        CaseKind.RULE_CONFIRM, "なし", input_text, rephrase_negation(rule.text)
+    )

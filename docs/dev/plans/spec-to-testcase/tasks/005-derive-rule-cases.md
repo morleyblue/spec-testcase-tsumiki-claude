@@ -1,7 +1,7 @@
 ---
 id: "005"
 title: "ルール系ケースを導出する"
-status: pending
+status: done
 priority: 2
 dependencies: ["004"]
 estimated_complexity: medium
