@@ -1,7 +1,7 @@
 ---
 id: "001"
 title: "例外とデータモデルを定義する"
-status: pending
+status: done
 priority: 1
 dependencies: []
 estimated_complexity: low
@@ -104,17 +104,18 @@ class DerivationResult:                            # 🔵 PRD 5.2
 
 ## Test Strategy
 
-- [ ] `CASE_KIND_TABLE` が7種すべてを持ち、FIELD_NORMAL=(正常系, 中)、BOUNDARY=(境界値, 高)、REQUIRED_MISSING=(異常系, 高)、INVALID_FORMAT=(異常系, 中)、RULE_SATISFIED=(正常系, 中)、RULE_UNSATISFIED=(異常系, 中)、RULE_CONFIRM=(正常系, 中) である（parametrize）
-- [ ] `CaseRow(kind=CaseKind.BOUNDARY, ...)` の `viewpoint.value` が "境界値"、`priority.value` が "高"
-- [ ] `Constraint(ConstraintKind.MIN_LENGTH, 8).label == "8文字以上"`、`Constraint(ConstraintKind.MAX_LENGTH, 64).label == "最大64文字"`、`Constraint(ConstraintKind.REQUIRED).label == "必須"`
-- [ ] `SpecReadError("x.md")` が `TestcaseGeneratorError` のインスタンスで、`str(e) == "仕様メモを読み込めません: x.md"`
-- [ ] dataclass が frozen で、属性への代入が `dataclasses.FrozenInstanceError` になる（代表1つ）
-- [ ] pytest 実行時に `CaseRow` などがテストクラスとして収集されない（`PytestCollectionWarning` が出ない）
+- [x] `CASE_KIND_TABLE` が7種すべてを持ち、FIELD_NORMAL=(正常系, 中)、BOUNDARY=(境界値, 高)、REQUIRED_MISSING=(異常系, 高)、INVALID_FORMAT=(異常系, 中)、RULE_SATISFIED=(正常系, 中)、RULE_UNSATISFIED=(異常系, 中)、RULE_CONFIRM=(正常系, 中) である（parametrize）
+- [x] `CaseRow(kind=CaseKind.BOUNDARY, ...)` の `viewpoint.value` が "境界値"、`priority.value` が "高"
+- [x] `Constraint(ConstraintKind.MIN_LENGTH, 8).label == "8文字以上"`、`Constraint(ConstraintKind.MAX_LENGTH, 64).label == "最大64文字"`、`Constraint(ConstraintKind.REQUIRED).label == "必須"`
+- [x] `SpecReadError("x.md")` が `TestcaseGeneratorError` のインスタンスで、`str(e) == "仕様メモを読み込めません: x.md"`
+- [x] dataclass が frozen で、属性への代入が `dataclasses.FrozenInstanceError` になる（代表1つ）
+- [x] pytest 実行時に `CaseRow` などがテストクラスとして収集されない（`PytestCollectionWarning` が出ない）
 
 ## Implementation Notes
 
 - 参照: [PRD 5.2](../../../../../.dcs/20261210101303_spec_to_testcase_table/prd.md)、[requirements.md](../requirements.md) FR-008
 - `TestcaseGeneratorError` は `Test` で始まるが、`__init__` を持つ Exception のサブクラスなので pytest は収集しない
+  - （実装時の訂正）収集はしないが、`PytestCollectionWarning` は出る。クラスに `__test__ = False` を付けて除外し、pyproject.toml の `filterwarnings` でこの警告をエラーにして再発に気づけるようにした
 - 既存 `cli.py` の `CliError` はこのタスクでは消さない（008 で置き換える）
 - 公開関数・プロパティに型ヒントを付ける
 

@@ -37,6 +37,8 @@ quote-style = "double"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"
+# Test で始まる本体クラスを誤ってテストとして拾ったら気づけるよう、エラーにする
+filterwarnings = ["error::pytest.PytestCollectionWarning"]
 
 [tool.coverage.run]
 source = ["testcase_generator"]

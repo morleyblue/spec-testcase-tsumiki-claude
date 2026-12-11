@@ -1,10 +1,10 @@
 # 進捗メモ（再開用）
 
-最終更新: 2026-12-10
+最終更新: 2026-12-11
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-plan まで完了**。次は実装（dev-impl）から始める。
+tsumiki の流れのうち、**dev-impl のタスク 001 まで完了**。次はタスク 002 から。
 
 ```
 dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
@@ -12,8 +12,8 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev
 
 ## 次にやること
 
-1. `/tsumiki:dev-impl spec-to-testcase 001` で、タスク 001（例外とデータモデル）を TDD で実装する
-2. 以降 002 → 003 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+1. ~~`/tsumiki:dev-impl spec-to-testcase 001`（例外とデータモデル）~~ ✅ 2026-12-11 完了
+2. `/tsumiki:dev-impl spec-to-testcase 002` から 002 → 003 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
 3. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
 
