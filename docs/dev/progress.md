@@ -4,7 +4,7 @@
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-impl のタスク 001 まで完了**。次はタスク 002 から。
+tsumiki の流れのうち、**dev-impl のタスク 002 まで完了**。次はタスク 003 から。
 
 ```
 dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
@@ -13,9 +13,10 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev
 ## 次にやること
 
 1. ~~`/tsumiki:dev-impl spec-to-testcase 001`（例外とデータモデル）~~ ✅ 2026-12-11 完了
-2. `/tsumiki:dev-impl spec-to-testcase 002` から 002 → 003 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+2. ~~`/tsumiki:dev-impl spec-to-testcase 002`（節の分割と※行・欠落・未知の節）~~ ✅ 2026-12-11 完了
+3. `/tsumiki:dev-impl spec-to-testcase 003` から 003 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
-3. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
+4. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
 
 ## 主な成果物
 
