@@ -1,7 +1,7 @@
 ---
 id: "008"
 title: "CLI を統合し、ゴールデンテストと決定性テストを通す"
-status: pending
+status: done
 priority: 2
 dependencies: ["006", "007"]
 estimated_complexity: medium
