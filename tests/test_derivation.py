@@ -1,15 +1,20 @@
+from pathlib import Path
+
 from testcase_generator.derivation import (
     NO_ERROR,
     NO_MESSAGE,
     conditional_cases,
     confirm_case,
+    derive,
     field_cases,
     field_precondition,
     fields_in_text,
     is_contradictory,
     length_bounds,
+    match_messages,
     normal_value,
     rephrase_negation,
+    sort_issues,
     split_conditional,
 )
 from testcase_generator.models import (
@@ -17,10 +22,13 @@ from testcase_generator.models import (
     CaseRow,
     Constraint,
     ConstraintKind,
+    ErrorEntry,
     Field,
     Issue,
     Rule,
+    Spec,
 )
+from testcase_generator.spec_parser import parse_spec
 
 REQUIRED = Constraint(ConstraintKind.REQUIRED)
 EMAIL = Constraint(ConstraintKind.EMAIL)
@@ -293,3 +301,104 @@ def test_confirm_case_without_field_uses_none_input():
     assert confirm_case(rule, SAMPLE_FIELDS) == CaseRow(
         CaseKind.RULE_CONFIRM, "なし", "なし", "ログイン履歴を記録する"
     )
+
+
+# --- メッセージ対応付けと derive（タスク 006） ---
+
+SAMPLE = Path(__file__).parent.parent / "examples" / "spec_sample.md"
+ERR_EMAIL = ErrorEntry("メールアドレス未入力", "メールアドレスを入力してください", 12)
+ERR_PASSWORD = ErrorEntry("パスワード未入力", "パスワードを入力してください", 13)
+ERR_LOGIN = ErrorEntry("一致するユーザーがいない", LOGIN_ERROR, 14)
+
+
+def make_spec(fields, rules, errors, issues=()) -> Spec:
+    return Spec("テスト", list(fields), list(rules), list(errors), list(issues))
+
+
+def test_sample_derive_matches_golden_kinds_and_issues():
+    result = derive(parse_spec(SAMPLE.read_text(encoding="utf-8")))
+    K = CaseKind
+    assert [c.kind for c in result.cases] == [
+        K.FIELD_NORMAL, K.BOUNDARY, K.BOUNDARY, K.REQUIRED_MISSING, K.INVALID_FORMAT,
+        K.FIELD_NORMAL, K.BOUNDARY, K.BOUNDARY, K.BOUNDARY, K.BOUNDARY,
+        K.REQUIRED_MISSING,
+        K.RULE_SATISFIED, K.RULE_UNSATISFIED, K.RULE_CONFIRM,
+    ]  # fmt: skip
+    expected = [c.expected for c in result.cases]
+    assert expected[3] == "「メールアドレスを入力してください」が表示される"
+    assert expected[10] == "「パスワードを入力してください」が表示される"
+    assert expected[12] == f"「{LOGIN_ERROR}」が表示される"
+    assert result.issues == ["失敗が何回続いたらロックするかは未定（要確認にしたい例）"]
+
+
+def test_sample_match_messages():
+    mapping = match_messages(
+        SAMPLE_FIELDS, [RULE_LOGIN, RULE_HIDE], [ERR_EMAIL, ERR_PASSWORD, ERR_LOGIN]
+    )
+    assert mapping.required == {
+        "メールアドレス": "メールアドレスを入力してください",
+        "パスワード": "パスワードを入力してください",
+    }
+    assert mapping.rule_messages == [LOGIN_ERROR]
+    assert mapping.unmatched == []
+
+
+def test_extra_error_line_becomes_issue():
+    extra = ErrorEntry("サーバーが落ちている", "時間をおいてください", 15)
+    result = derive(make_spec(SAMPLE_FIELDS, [RULE_LOGIN], [ERR_LOGIN, extra]))
+    assert result.issues == [
+        "対応するケースがない例外・エラー（15行目）：サーバーが落ちている"
+    ]
+
+
+def test_extra_conditional_rule_gets_no_message():
+    rule2 = Rule("パスワードを5回間違えたらアカウントをロック", True, 9)
+    result = derive(make_spec(SAMPLE_FIELDS, [RULE_LOGIN, rule2], [ERR_LOGIN]))
+    unsatisfied = [c for c in result.cases if c.kind is CaseKind.RULE_UNSATISFIED]
+    assert [c.expected for c in unsatisfied] == [
+        f"「{LOGIN_ERROR}」が表示される",
+        NO_MESSAGE,
+    ]
+
+
+def test_missing_line_for_non_required_or_unknown_field_is_unmatched():
+    memo = Field("備考", [max_len(10)], 6)
+    errors = [
+        ErrorEntry("備考未入力", "備考を入力してください", 12),
+        ErrorEntry("住所未入力", "住所を入力してください", 13),
+        ERR_LOGIN,
+    ]
+    mapping = match_messages([memo], [RULE_LOGIN], errors)
+    assert mapping.required == {}
+    assert mapping.rule_messages == [LOGIN_ERROR]
+    assert mapping.unmatched == errors[:2]
+
+
+def test_duplicate_missing_line_uses_first_and_leaves_rest():
+    dup = ErrorEntry("メールアドレス未入力", "別のメッセージ", 13)
+    mapping = match_messages(SAMPLE_FIELDS, [], [ERR_EMAIL, dup])
+    assert mapping.required == {"メールアドレス": "メールアドレスを入力してください"}
+    assert mapping.unmatched == [dup]
+
+
+def test_sort_issues_is_stable_with_none_last():
+    a, b, c, d = Issue(None, "a"), Issue(9, "b"), Issue(3, "c"), Issue(9, "d")
+    assert sort_issues([a, b, c, d]) == [c, b, d, a]
+
+
+def test_derive_merges_issues_from_parser_and_derivation():
+    contradictory = Field("名前", [min_len(20), max_len(10)], 5)
+    parser_issues = [
+        Issue(5, "解釈できない制約語（5行目）：名前の「半角」"),
+        Issue(14, "※の未定事項"),
+        Issue(None, "見出し・節がない：## 処理ルール"),
+    ]
+    extra = ErrorEntry("サーバーが落ちている", "時間をおいてください", 12)
+    result = derive(make_spec([contradictory], [], [extra], parser_issues))
+    assert result.issues == [
+        "解釈できない制約語（5行目）：名前の「半角」",
+        "矛盾した制約（5行目）：名前の「20文字以上」と「最大10文字」",
+        "対応するケースがない例外・エラー（12行目）：サーバーが落ちている",
+        "※の未定事項",
+        "見出し・節がない：## 処理ルール",
+    ]

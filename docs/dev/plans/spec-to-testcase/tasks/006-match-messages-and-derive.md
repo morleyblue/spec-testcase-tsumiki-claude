@@ -1,7 +1,7 @@
 ---
 id: "006"
 title: "メッセージを対応付け、derive と要確認の並べ替えを組み立てる"
-status: pending
+status: done
 priority: 2
 dependencies: ["003", "005"]
 estimated_complexity: medium

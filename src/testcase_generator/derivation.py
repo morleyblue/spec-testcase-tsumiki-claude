@@ -4,15 +4,19 @@ models だけに依存し、spec_parser は import しない。
 """
 
 import re
+from dataclasses import dataclass
 
 from testcase_generator.models import (
     CaseKind,
     CaseRow,
     Constraint,
     ConstraintKind,
+    DerivationResult,
+    ErrorEntry,
     Field,
     Issue,
     Rule,
+    Spec,
 )
 
 NO_ERROR = "入力エラーにならない"
@@ -25,6 +29,7 @@ REGISTERED_KEYWORD = "登録済み"
 MATCH_KEYWORD = "一致"
 REGISTERED_PRECONDITION = "ユーザーが登録済み"
 NEGATION_PATTERN = re.compile(r"^(.+?)は(.+)しない$")
+MISSING_SUFFIX = "未入力"
 
 
 # 🔵 Intent: FR-009/203 対象以外の項目を記載順に「・」でつなぐ。他になければ「なし」。
@@ -197,4 +202,78 @@ def confirm_case(rule: Rule, fields: list[Field]) -> CaseRow:
     input_text = f"{names[0]} = 任意の値を入力" if names else "なし"
     return CaseRow(
         CaseKind.RULE_CONFIRM, "なし", input_text, rephrase_negation(rule.text)
+    )
+
+
+# 🔵 Intent: FR-019 例外・エラー行の対応付け結果。
+#    required は引くためだけに使い、出力順は fields・rules の list 順で決める
+#    （FR-402）。
+@dataclass(frozen=True)
+class MessageMapping:
+    required: dict[str, str]
+    rule_messages: list[str | None]
+    unmatched: list[ErrorEntry]
+
+
+# 🔵 Intent: FR-019/107/113 「<項目名>未入力」は必須の項目へ、残りは条件付きルールへ
+#    記載順に1行ずつ。必須がない・項目がない・同じ項目の2行目以降は余り
+#    （dev-impl 006 で確定）。余りは行番号順に返す。
+def match_messages(
+    fields: list[Field], rules: list[Rule], errors: list[ErrorEntry]
+) -> MessageMapping:
+    required_names = {f.name for f in fields if _has(f, ConstraintKind.REQUIRED)}
+    required: dict[str, str] = {}
+    for_rules: list[ErrorEntry] = []
+    unmatched: list[ErrorEntry] = []
+    for error in errors:
+        if not error.condition.endswith(MISSING_SUFFIX):
+            for_rules.append(error)
+            continue
+        name = error.condition.removesuffix(MISSING_SUFFIX)
+        if name in required_names and name not in required:
+            required[name] = error.message
+        else:
+            unmatched.append(error)
+    conditional_count = sum(1 for rule in rules if rule.is_conditional)
+    rule_messages: list[str | None] = [
+        error.message for error in for_rules[:conditional_count]
+    ]
+    rule_messages += [None] * (conditional_count - len(rule_messages))
+    unmatched += for_rules[conditional_count:]
+    unmatched.sort(key=lambda error: error.line)
+    return MessageMapping(required, rule_messages, unmatched)
+
+
+# 🔵 Intent: FR-023/024 行番号の昇順、line=None は最後。安定ソートなので積んだ順
+#    （解析由来 → 導出由来、行の中の出現順）を保つ（dev-impl 006 で確定）。
+def sort_issues(issues: list[Issue]) -> list[Issue]:
+    return sorted(issues, key=lambda issue: (issue.line is None, issue.line or 0))
+
+
+# 🔵 Intent: FR-007 項目を記載順に、その後ルールを記載順に並べる。
+#    要確認は解析由来の後に導出由来（矛盾・余った例外行）を積んで並べ替える。
+def derive(spec: Spec) -> DerivationResult:
+    mapping = match_messages(spec.fields, spec.rules, spec.errors)
+    cases: list[CaseRow] = []
+    issues = list(spec.issues)
+    for field in spec.fields:
+        field_rows, field_issues = field_cases(
+            field, spec.fields, mapping.required.get(field.name)
+        )
+        cases += field_rows
+        issues += field_issues
+    rule_messages = iter(mapping.rule_messages)
+    for rule in spec.rules:
+        if rule.is_conditional:
+            cases += conditional_cases(rule, spec.fields, next(rule_messages))
+        else:
+            cases.append(confirm_case(rule, spec.fields))
+    issues += [_unmatched_issue(error) for error in mapping.unmatched]
+    return DerivationResult(cases, [issue.text for issue in sort_issues(issues)])
+
+
+def _unmatched_issue(error: ErrorEntry) -> Issue:
+    return Issue(
+        error.line,
+        f"対応するケースがない例外・エラー（{error.line}行目）：{error.condition}",
     )

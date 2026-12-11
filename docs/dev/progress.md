@@ -4,7 +4,7 @@
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-impl のタスク 005 まで完了**。次はタスク 006 から。
+tsumiki の流れのうち、**dev-impl のタスク 006 まで完了**。次はタスク 007 から。
 
 ```
 dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
@@ -18,9 +18,12 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev
 4. ~~`/tsumiki:dev-impl spec-to-testcase 004`（項目系ケースの導出）~~ ✅ 2026-12-11 完了
 5. ~~`/tsumiki:dev-impl spec-to-testcase 005`（ルール系ケースの導出）~~ ✅ 2026-12-11 完了
    - 条件部に同じ項目名が2回出ても1回だけ数える（fields_in_text、ヒアリングで確定）
-6. `/tsumiki:dev-impl spec-to-testcase 006` から 006 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+6. ~~`/tsumiki:dev-impl spec-to-testcase 006`（メッセージ対応付けと derive）~~ ✅ 2026-12-11 完了
+   - 同じ項目の「未入力」行が2行あれば1行目を採用し、2行目以降は余り（要確認）にする（ヒアリングで確定）
+   - 同じ行の要確認は解析由来 → 導出由来の順に並べる（ヒアリングで確定）
+7. `/tsumiki:dev-impl spec-to-testcase 007` から 007 → 008 → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
-7. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
+8. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
 
 ## 主な成果物
 
