@@ -4,7 +4,7 @@
 
 ## 現在地
 
-tsumiki の流れのうち、**dev-impl のタスク 003 まで完了**。次はタスク 004 から。
+tsumiki の流れのうち、**dev-impl のタスク 004 まで完了**。次はタスク 005 から。
 
 ```
 dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev-verify
@@ -15,9 +15,10 @@ dev-init ✅ → feature-rubber-duck ✅ → dev-plan ✅ → [dev-impl] → dev
 1. ~~`/tsumiki:dev-impl spec-to-testcase 001`（例外とデータモデル）~~ ✅ 2026-12-11 完了
 2. ~~`/tsumiki:dev-impl spec-to-testcase 002`（節の分割と※行・欠落・未知の節）~~ ✅ 2026-12-11 完了
 3. ~~`/tsumiki:dev-impl spec-to-testcase 003`（項目・制約語・ルール・例外行の解析）~~ ✅ 2026-12-11 完了
-4. `/tsumiki:dev-impl spec-to-testcase 004` から 004 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
+4. ~~`/tsumiki:dev-impl spec-to-testcase 004`（項目系ケースの導出）~~ ✅ 2026-12-11 完了
+5. `/tsumiki:dev-impl spec-to-testcase 005` から 005 → … → 009 の順に進める（依存関係は [plan.md](plans/spec-to-testcase/plan.md) の Task Dependency Graph）
    - 004（項目系ケース）と 007（Markdown 出力）は 001 の後なら 002・003 と並行して進めてもよい
-5. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
+6. 全タスクが終わったら `/tsumiki:dev-verify spec-to-testcase` で検証する
 
 ## 主な成果物
 
