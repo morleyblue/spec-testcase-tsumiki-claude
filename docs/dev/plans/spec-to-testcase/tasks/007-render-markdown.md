@@ -1,7 +1,7 @@
 ---
 id: "007"
 title: "Markdown 表と要確認リストを出力する"
-status: pending
+status: done
 priority: 3
 dependencies: ["001"]
 estimated_complexity: low
